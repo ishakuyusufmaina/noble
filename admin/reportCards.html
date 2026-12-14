@@ -8,21 +8,118 @@
   <script src="../batch2.js"></script>
   
   <!-- Include this in the <head> of your HTML -->
-  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Patrick+Hand&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="rc/rc.js"></script>
   <title>NOBLE PEARLS - TERMINAL REPORT CARDS</title>
   
+<style>
+:root{--navy:#003366;--blue:#007dbb;--ink:#14243a;--muted:#54667e;--line:#cfdeec;--tint:#f3f8fc;--page:#e9eef4;--title:#003366;--sub:#54667e;--field:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#0b1522;--title:#e6eef8;--sub:#9fb2ca;--field:#14243a;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;padding:24px 12px 40px;background:var(--page);color:var(--sub);font:15px/1.4 "Source Sans 3","Segoe UI",Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+
+/* Screen controls */
+h1{margin:0 0 16px;text-align:center;font:400 32px Marcellus,Georgia,serif;color:var(--title)}
+h1 a{font:600 14px "Source Sans 3",Arial,sans-serif;color:var(--blue)}
+.select-container{display:flex;flex-wrap:wrap;gap:10px;max-width:210mm;margin:0 auto 24px}
+select{flex:1 1 220px;padding:12px 14px;font:600 17px "Source Sans 3",Arial,sans-serif;color:var(--title);background:var(--field);border:1px solid var(--blue);border-radius:8px}
+button{display:block;margin:28px auto 0;padding:13px 40px;font:700 16px "Source Sans 3",Arial,sans-serif;color:#fff;background:#003366;border:1px solid var(--blue);border-radius:8px;cursor:pointer}
+button:hover{background:#00558a}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Report sheet: double navy and blue frame */
+#container hr{border:0;height:28px;margin:0}
+#container hr:first-child{display:none}
+.table-container{position:relative;isolation:isolate;display:flex;flex-direction:column;max-width:210mm;margin:0 auto;padding:22px 24px 14px;overflow-x:auto;background:#fff;color:var(--ink);color-scheme:light;border:3px solid var(--navy);outline:1px solid var(--blue);outline-offset:-9px;box-shadow:0 18px 50px rgba(0,25,60,.2)}
+.table-container::before{content:"";position:absolute;inset:32% 22% 20%;background:url(../logo.jpg) center/contain no-repeat;opacity:.05;z-index:-1}
+table{width:100%;border-collapse:collapse}
+th,td{padding:4px;border:1px solid var(--line);text-align:center}
+
+/* Letterhead */
+caption{text-align:center}
+caption h2{margin:0;font:400 30px/1.15 Marcellus,Georgia,serif;letter-spacing:.05em;color:var(--navy)}
+caption address{margin-top:3px;font-style:normal;font-size:13.5px;color:var(--muted)}
+#logo-container{position:relative;display:flex;justify-content:center;margin:10px 0 8px}
+#logo-container::before,#logo-container::after{content:"";position:absolute;left:0;right:0;top:38px;height:8px;background:var(--navy)}
+#logo-container::after{top:52px;height:3px;background:var(--blue)}
+.logo{position:relative;z-index:1;width:96px;height:96px;object-fit:contain;padding:5px;background:#fff;border:2px solid var(--navy);border-radius:14px}
+caption h3{display:inline-block;margin:0 0 12px;padding:4px 30px;font:400 17px Marcellus,Georgia,serif;letter-spacing:.12em;color:#fff;background:var(--navy);border-radius:30px}
+
+/* Student details */
+.info{display:flex;flex-wrap:wrap;gap:1px;margin-bottom:12px;text-align:left;background:var(--line);border:1px solid var(--line)}
+.info>div{flex:1 1 22%;padding:5px 10px;background:var(--tint)}
+.info>div:first-child{flex-basis:60%}
+.info>div:nth-child(n+2):nth-child(-n+5){flex-basis:30%}
+.info>div:empty,.stats>span:empty{display:none}
+.info span,.stats>span>span,.remark-box>span{display:block;font-size:12px;color:var(--muted)}
+.info b{font-size:15px;color:var(--navy)}
+
+/* Student photo beside the details */
+.student{display:flex;gap:10px;margin-bottom:12px}
+.student .info{flex:1;margin:0}
+.photo{position:relative;flex:0 0 112px;min-height:134px;overflow:hidden;border:2px solid var(--navy);border-radius:10px;background:var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 125'%3E%3Cg fill='%23a9c1da'%3E%3Ccircle cx='50' cy='48' r='22'/%3E%3Cpath d='M10 125c0-32 17-49 40-49s40 17 40 49z'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat}
+.photo img{position:absolute;inset:0;width:100%;height:100%;padding:3px;border-radius:10px;background:#fff;object-fit:cover;object-position:50% 25%}
+
+/* Scores */
+.report-table th{padding:6px 7px;background:var(--navy);border-color:#335c85;color:#fff;font-size:13px;font-weight:600}
+th small{display:block;font-size:11px;font-weight:400;opacity:.85}
+.report-table td{padding:5px 8px}
+.report-table tr:nth-of-type(even) td{background:rgba(0,125,187,.055)}
+.report-table th:first-child,.report-table td:first-child{text-align:left}
+.report-table td:first-child,.report-table td:nth-last-child(2){font-weight:700;color:var(--navy)}
+.report-table tr td:nth-last-child(3){font-weight:700;color:var(--navy);background:rgba(0,51,102,.08)}
+
+/* Summary, comment, stamp */
+.rfooter{position:relative;margin:12px 0 0}
+.stats{display:flex;gap:8px}
+.stats>span{flex:1;padding:6px 12px;background:var(--tint);border:1px solid var(--line);border-top:3px solid var(--blue)}
+.stats b{font-size:22px;color:var(--navy)}
+.remark-box{display:block;min-height:96px;margin-top:10px;padding:8px 135px 8px 14px;border-left:5px solid var(--navy);background:rgba(243,248,252,.8)}
+.comment{font:400 23px/1.3 "Patrick Hand",cursive;color:var(--navy)}
+.stamp{position:absolute;right:20px;bottom:0;width:100px;height:100px;object-fit:contain;border-radius:50%}
+.powered{margin:auto 0 0;padding-top:10px;text-align:right;font-size:11px;font-style:italic;color:var(--muted)}
+.powered strong{color:indianred}
+
+/* Existing helper classes, kept for other scripts */
+.n,.c{display:none}
+.save-container{text-align:center}
+.vertical-header-table .thead th.subject,#gtotal,#position{writing-mode:vertical-rl;transform:rotate(180deg);height:150px;text-align:left;text-transform:uppercase}
+.vertical-header-table .thead th.subject{background:#004080;color:#fff}
+
+@media screen and (max-width:600px){
+.photo{flex-basis:78px}
+.student .info>div:nth-child(n){flex-basis:40%}
+.student .info>div:first-child{flex-basis:100%}
+body{padding:16px 6px 32px}
+.table-container{padding:14px 10px;outline-offset:-7px}
+caption h2{font-size:21px}
+.report-table th,.report-table td{padding:4px 3px;font-size:11px}
+th small{font-size:9px}
+.info>div{padding:4px 6px}
+.info b{font-size:13px}
+.stats b{font-size:17px}
+.remark-box{padding-right:90px}
+.comment{font-size:19px}
+.stamp{right:6px;width:74px;height:74px}
+}
+@page{size:A4;margin:8mm}
+@media print{
+html,body{margin:0;padding:0;background:#fff}
+.no-print,#container hr{display:none!important}
+.table-container{max-width:none;min-height:98vh;padding:18px 20px 10px;overflow:visible;box-shadow:none;break-inside:avoid;break-after:page}
+.table-container:last-child{break-after:auto}
+.report-table th,.report-table td{padding:3px 6px;font-size:12px}
+}
+</style>
 </head>
 <body>
-  <h1 class="no-print">
-    Report Cards <br>
-    <a href="#print">Down &darr;</a>
-  </h1>
+  <h1 class="no-print">Report Cards<br>
+    <a href="#print">Jump to download</a></h1>
      <div class="select-container no-print">
-   <select id="sessionSelect">
+   <select id="sessionSelect" aria-label="Session and term">
     <option> -select session- </option>
   </select>
-  <select id="classSelect">
+  <select id="classSelect" aria-label="Class">
     <option value=""> [select class] </option>    
   </select>
   
@@ -33,7 +130,7 @@
   
 
   <div class="no-print">
-    <button id="print" onclick="window.print()">Download</button>
+    <button id="print" onclick="Promise.race([Promise.all(Array.from(document.images, i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 8000))]).then(() => window.print())">Download or print</button>
   </div>
    <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
@@ -306,52 +403,39 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
   
       let cls = classSelect.value.toLowerCase()[0];      
       let reportCard = document.createElement("table");
+      reportCard.className = "report-table";
+      // Same address class.html uses for passport photos; silhouette shows if there is none
+      const photo = std.id ? `<img src="https://pics.mainafly.com/${schoolId}/${String(std.id).replaceAll("/", "_")}" alt="Student photo" onerror="this.remove()">` : "";
       reportCard.innerHTML = `
       <caption>
       <header>
       <h2>${schoolName.toUpperCase()}</h2>
-      <address>
-       Along 7 Division, Pompommari, Bypass, Maiduguri, Borno State
-      </address>
+      <address>Along 7 Division, Pompommari, Bypass, Maiduguri, Borno State</address>
       </header>
-      <div id="logo-container">
-
-
-      <div id="top-hl">
+      <div id="logo-container"><img class="logo" src="../logo.jpg" alt="School logo"></div>
+      <h3>Terminal Report</h3>
+      <div class="student">
+      <div class="photo">${photo}</div>
+      <div class="info">
+        <div><span>Name</span><b>${std.name.toUpperCase()}</b></div>
+        <div><span>Gender</span><b>${std.gender.toUpperCase()}</b></div>
+        <div><span>Class</span><b>${classSelect.value}</b></div>
+        <div><span>Term</span><b>${sessionSelect.value.split(",")[1].toUpperCase()}</b></div>
+        <div><span>Session</span><b>${sessionSelect.value.split(",")[0]}</b></div>
+        <div><span>Resumption</span><b><time>18<sup>th</sup> JANUARY, 2027</time></b></div>
+        <div><span>Term grade</span><b>${g}</b></div>
+        <div class="cGrade"></div>
+        <div class="cPosition"></div>
       </div>
-      <div id="bottom-hl">     
       </div>
-      <img class="logo" src="../logo.jpg">
-      </div>
-      <h3>TERMINAL REPORT</h3>
-          <table class="student-info-table">
-      
-      <tr class="std-name">          
-        <td>NAME: ${std.name.toUpperCase()}</td>
-        <td>GENDER: ${std.gender.toUpperCase()}</td>
-      </tr>
-      <tr>
-      <td>TERM: ${sessionSelect.value.split(",")[1].toUpperCase()}</td>
-      <td>CLASS: ${classSelect.value}</td>
-      </tr>
-      <tr>    
-      <td>SESSION: ${sessionSelect.value.split(",")[0]}</td>
-      <td>RESUMPTION: <strong><time>7<sup>th</sup> SEPTEMBER, 2026</time></strong></td>
-      </tr>
-      <tr>
-      <td>TERM GRADE: ${g}</td>
-      <td class="cGrade"></td>   
-	  <td class="cPosition"></td>
-      </tr>
-      </table> 
       </caption>
       <tr>
-      <th>SUBJECT</th>${
+      <th>Subject</th>${
           getAsmHeads(predefinedAsms, scoreSheetConfig.exam)
       }
       <!--th>POS</th-->
-      <th>GRADE</th>
-      <th>REMARK</th>
+      <th>Grade</th>
+      <th>Remark</th>
       </tr>
       `;
      
@@ -448,12 +532,13 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
       
       let p = document.createElement("p");
       p.innerHTML = `
-      TOTAL SCORE: ${std.score}<br>
-      <span class="average-container"><span>TERM AVERAGE: ${tosf(std.score/std.sc, 4)}</span> <span class="cumAverage"></span></span>
-      <br>
-      
-      COMMENT: <strong class="comment">${comnt}</strong>
-    <img id="stamp" src="stamp.png">
+      <span class="stats">
+        <span><span>Total score</span><b>${std.score}</b></span>
+        <span class="average-container"><span>Term average</span><b>${tosf(std.score/std.sc, 4)}</b></span>
+        <span class="cumAverage"></span>
+      </span>
+      <span class="remark-box"><span>Comment</span><strong class="comment">${comnt}</strong></span>
+      <img class="stamp" src="stamp.png" alt="School stamp">
       `;
       wrapper.append(p);
 	  console.log(std.name, std.id);
@@ -461,7 +546,7 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
 		let avElm = p.querySelector(".cumAverage");
 		console.log(std.termAverages);
 		std.termAverages ??=[];
-		 reportCard.querySelector(".cPosition").innerHTML = "CUMM. POSITION: " + toSuperscriptOrdinal(std.position);
+		 reportCard.querySelector(".cPosition").innerHTML = "<span>Cumulative position</span><b>" + toSuperscriptOrdinal(std.position) + "</b>";
 	  if (!std.termAverages.filter(average=>average.termIndex==termIndex).length){
 			std.termAverages.push({termIndex, totalScore: std.score, subjectCount: std.sc});
 	    }
@@ -474,10 +559,10 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
 			console.log(i, s.totalScore, s.subjectCount);
 			
 		});
-		avElm.innerHTML = "CUMMULATIVE AVERAGE: "+tosf(totalTermsScore/totalSubjCount, 4);
+		avElm.innerHTML = "<span>Cumulative average</span><b>" + tosf(totalTermsScore/totalSubjCount, 4) + "</b>";
 		let interp = interpret(totalTermsScore/totalSubjCount, scoreInterpretations);
 		const g = interp.grade? interp.grade : grade(0, totalTermsScore/totalSubjCount);
-		reportCard.querySelector(".cGrade").innerHTML = "CUMM. GRADE: "+ g;
+		reportCard.querySelector(".cGrade").innerHTML = "<span>Cumulative grade</span><b>" + g + "</b>";
 	  }
       p.classList.add("rfooter");
       p = document.createElement("p");
@@ -592,10 +677,10 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
     let total = Number(examTotal);
     let txt =""
     asms.forEach(a=>{
-      txt += `<th>${a.name} (${a.subtotal})</th>`;
+      txt += `<th>${a.name}<small>(${a.subtotal})</small></th>`;
       total +=Number(a.subtotal);
     })
-    txt += `<th>Exam (${examTotal})</th><th>Total (${total})</th>`;
+    txt += `<th>Exam<small>(${examTotal})</small></th><th>Total<small>(${total})</small></th>`;
     return txt;
   }
   
@@ -647,334 +732,5 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
 }
   </script>
   
-<style>
-  /* Apply handwriting font to a class or the body */
-.comment {
-  font-family: 'Patrick Hand', cursive;
-  font-size: 1.5rem; /* adjust as needed */
-  line-height: 1.5;
-}
-     .student-info-table * {
-     border: none;
-     }
-  .student-info-table {
-  width: 100%;
-  border-collapse: collapse;
-  
-}
-
-  
-.student-info-table th {
-//  background-color: #f9f9f9;
-  width: 20%;
-}
-
-.student-info-table td {
-  width: 30%;
-  text-align: left;
-}
-
-     .student-info-table.std-name {
-    
-      border-top: 1px solid black;
-       border-top-radius: 25px;
-   }
-.std-name,  .std-name > th{
-    background: white;
-    color: black;
-    
-  }
-
-  .std-name>td {
-    border-bottom: 1px solid black;
-    background-color: white;
-    color:black;
-    font-weight: bolder;
-    text-align: center;
-        
-  }
-    
-
-
-
-  
-  .rfooter {
-     border-bottom: 1px solid black;
-  }
-  .powered {
-    postion: absolute;
-    bottom: 0px;
-    color: indianred;
-    text-align: right;
-    font-size: 12px;
-    right: 0;
-    font-style: italic;
-  }
-  *{
-    box-sizing: border-box;
-  }
- table {
-  border-collapse: collapse;
-  width: 100%;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  //box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-   
-}
-
- th,
-td {
-  border: 1px solid #003366;
-  padding: 6px;
-  text-align: center;
-}
-
-  table td:first-child,
-table th:first-child {
- 
-}
-
-.vertical-header-table .thead th.subject {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  background: #004080;
-  color: white;
-  height: 150px;
-  vertical-align: center;
-  text-transform: uppercase;
-  text-align: left;
-  border: 1px solid grey;
-}
-  #gtotal, #position {
-    writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  
-  height: 150px;
-  vertical-align: center;
-    text-transform: uppercase;
-  text-align: left;
-  }
-
- tbody tr:nth-child(even) {
-//  background-color: #f9f9f9;
-}
-
- tbody tr:hover {
-  background-color: #eef;
-   color: black;
-}
-
-  body {
-    //  background-color: #121212;
-  //    color: #ffffff;
-      font-family: Arial, sans-serif;
-      padding: 10px;
-    }
-  select {
- //   background-color: #121212;
-   //   color: #ffffff;
-      font-family: Arial, sans-serif;
-  }
-  
-  
-      button {
-      padding: 6px 12px;
-      background-color: #333;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background-color: #555;
-    }
-
-    table {
-      width: fit-content;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-
-    th, td{
-      padding: 2px;
-      border: 1px solid #007dbb;
-      text-align: center;
-    }
- h1, .save-container {
- //   display: inline-block;
-text-align: center;
-    
-  }
- 
- 
-   .select-container, .table-container {
-    text-align: center;
-    margin: auto;
-    padding: 3px;
-    //border: 1px solid white;
-    width: 100%;
-    overflow-x: auto;
-     position: relative;
-  }
- 
- 
- select {
-  //  background-color: #121212;
- //     color: #ffffff;
-      font-family: Arial, sans-serif;
-   //   border: none;
-    font-size: 24px;
-    text-align: center;
-    width: 100%;
-    display: inline-block;
-  }
-    
-  hr {
-    border: 0;
-    height: 4px;
-    background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(200, 200, 200, 0.75), rgba(0, 0, 0, 0));
-}
-  
-  .logo {
-   // border-radius: 50%;
-    height: 100px;
-    width:100px;
-  position: relative;
-   
-    z-index: 100;
-    
-    
-  }
-  
-    #stamp {
-    border-radius: 50%;
-    height: 100px;
-    width: 100px;
-  position: absolute;
-   bottom: 10px;
-   right:100px;
-    z-index: 100;
-    
-    
-  }
-  #logo-container {
-   // height: 120px;
- //   width: 100%;
-   // border-bottom: 1px solid black;
-    position: relative;
-  }
-  
-  #top-hl, #bottom-hl {
-    border: 8px solid #003366;;
-    position: absolute;
-    width: calc(100%);
-    left: 0;
-    bottom: 40px;
-    z-index: 1;
-    height: 0;
-  }
-  #p{
-    position: absolute;
-    bottom: 60px;
-    right: 30px;
-    text-align: left;
-    font-size: 10px;
-    
-  }
-  
-  #bottom-hl {
- 
-    position: absolute;
-    width: calc(100%);
-    left: 0;
-    bottom: 20px;
-  }
-  
-  tr:nth-child(1) {
-   // padding: 0.7rem;
-     // background-color: #007dbb;
-    //  color: #fff;
-      border: none;
-      border-radius: 5px;
-      font-size: 1rem;
-  }
-.table-container {
-  border: 2px solid #003366;;
-}
-  @media print {
-    hr {
-      page-break-after: always;
-    }
-    .no-print {
-      display: none;
-    }
-   table, .table-container, .table-container > *{
-      margin: auto;
-    }
-    
-    .table-container > * {
-    //  color: black;
-      //text-transform: uppercase;
-    }
-
-    .logo {
-      border-radius: 0%;
-    }
-     
-    .stamp {
-    
-  
-      
-    
-    
-  }
-
-    
-    
-    table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-table th, table td {
-  padding: 2px;
-  text-align: left;
-  
-//border: 1px solid #ccc;
-}
-
-table tr:nth-child(even) {
-  //background-color: #f2f2f2;
-}
-
-table tr:nth-child(odd) {
- // background-color: #ffffff;
-}
-    table td {
-  white-space: nowrap;
-      word-break: keep-all;
-    }
-
-  }
-
-  .n, .c {
-    display: none;
-  }
-  
-  .average-container {
-  display: flex;
-  margin-to: 4px;
-  justify-content: space-evenly;
-  }
-  
-  
-   table, .table-container, .table-container > *{
-      margin: auto;
-    }
-	
-	.cPosition {
-		font-weight: bolder;
-	}
-  </style>
 </body>
 </html>
