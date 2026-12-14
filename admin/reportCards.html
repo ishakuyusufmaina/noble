@@ -86,29 +86,39 @@ th small{display:block;font-size:11px;font-weight:400;opacity:.85}
 .vertical-header-table .thead th.subject,#gtotal,#position{writing-mode:vertical-rl;transform:rotate(180deg);height:150px;text-align:left;text-transform:uppercase}
 .vertical-header-table .thead th.subject{background:#004080;color:#fff}
 
-@media screen and (max-width:600px){
-.photo{flex-basis:78px}
-.student .info>div:nth-child(n){flex-basis:40%}
-.student .info>div:first-child{flex-basis:100%}
-body{padding:16px 6px 32px}
-.table-container{padding:14px 10px;outline-offset:-7px}
-caption h2{font-size:21px}
-.report-table th,.report-table td{padding:4px 3px;font-size:11px}
-th small{font-size:9px}
-.info>div{padding:4px 6px}
-.info b{font-size:13px}
-.stats b{font-size:17px}
-.remark-box{padding-right:90px}
-.comment{font-size:19px}
-.stamp{right:6px;width:74px;height:74px}
-}
+/* One student per A4 page: the screen shows exactly what prints.
+   The card is 250mm tall, not the full 281mm an A4 page offers, so ~30mm is left spare: extra space taken by
+   the printer's unprintable edge, custom margins, Letter paper or a browser that ignores @page would otherwise
+   push the footer of EVERY card onto a second sheet. Keep 250mm equal to CARD_MM in the script at the bottom. */
+.table-container{width:calc(190mm / var(--fit,1));min-height:calc(250mm / var(--fit,1));max-width:none;padding:14px 20px 8px;overflow:visible;zoom:var(--fit,1)}
+caption h2{font-size:27px}
+#logo-container{margin:6px 0}
+#logo-container::before{top:30px}
+#logo-container::after{top:44px}
+.logo{width:80px;height:80px}
+caption h3{margin-bottom:8px;padding:2px 28px;font-size:15px}
+.student{margin-bottom:8px}
+.photo{min-height:118px}
+.info>div{padding:3px 10px}
+.info span{font-size:11px}
+.info b{font-size:14px}
+.report-table th{padding:4px 6px;font-size:12px}
+.report-table td{padding:3px 8px;font-size:12.5px}
+th small{font-size:10px}
+.rfooter{margin-top:10px}
+.stats>span{padding:3px 10px}
+.stats b{font-size:19px}
+.remark-box{min-height:80px;margin-top:8px;padding-top:6px}
+.comment{font-size:20px}
+.stamp{width:86px;height:86px}
+.powered{padding-top:6px}
+@media screen{#container{zoom:var(--screen,1)}}
 @page{size:A4;margin:8mm}
 @media print{
 html,body{margin:0;padding:0;background:#fff}
 .no-print,#container hr{display:none!important}
-.table-container{max-width:none;min-height:98vh;padding:18px 20px 10px;overflow:visible;box-shadow:none;break-inside:avoid;break-after:page}
+.table-container{box-shadow:none;break-inside:avoid;break-after:page}
 .table-container:last-child{break-after:auto}
-.report-table th,.report-table td{padding:3px 6px;font-size:12px}
 }
 </style>
 </head>
@@ -732,5 +742,24 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
 }
   </script>
   
+<script>
+// Keeps each report card on one A4 page, however many subjects it has
+(() => {
+  const CARD_MM = 250; // card height; keep equal to the min-height in the CSS above
+  const box = document.getElementById("container"), px = mm => mm * 96 / 25.4;
+  const fit = () => {
+    box.style.setProperty("--screen", 1);
+    box.querySelectorAll(".table-container").forEach(card => {
+      card.style.setProperty("--fit", 1);
+      card.style.setProperty("--fit", Math.min(1, px(CARD_MM) / card.offsetHeight).toFixed(3));
+    });
+    box.style.setProperty("--screen", Math.min(1, (document.documentElement.clientWidth - 16) / px(190)).toFixed(3));
+  };
+  new MutationObserver(fit).observe(box, {childList: true});
+  document.fonts.addEventListener("loadingdone", fit);
+  addEventListener("resize", fit);
+  addEventListener("beforeprint", fit);
+})();
+</script>
 </body>
 </html>
