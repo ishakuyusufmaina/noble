@@ -120,6 +120,56 @@ html,body{margin:0;padding:0;background:#fff}
 .table-container{box-shadow:none;break-inside:avoid;break-after:page}
 .table-container:last-child{break-after:auto}
 }
+
+/* ===== Sort bar: screen only, hidden on print. The cards themselves are reordered, so print follows. ===== */
+.sortbar,.roster-wrap{--sb-bg:rgba(255,255,255,.92);--sb-track:#e3edf6;--sb-line:#b9cee3;--sb-thumb:var(--navy);--sb-ink:var(--navy);--sb-dim:var(--muted)}
+@media (prefers-color-scheme:dark){.sortbar,.roster-wrap{--sb-bg:rgba(20,36,58,.92);--sb-track:#0d1a2b;--sb-line:#2c4465;--sb-thumb:var(--blue);--sb-ink:#e6eef8;--sb-dim:#9fb2ca}}
+.sortbar[hidden],.roster-wrap[hidden]{display:none!important}
+.sortbar{position:sticky;top:8px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;max-width:210mm;margin:0 auto 12px;padding:8px 10px;background:var(--sb-bg);border:1px solid var(--blue);border-radius:10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,25,60,.14)}
+.sb-group{display:flex;align-items:center;gap:8px}
+.sb-label{font-size:14px;font-weight:600;color:var(--sb-dim)}
+
+/* Segmented control: the pill slides to the chosen side */
+.sortbar .seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;background:var(--sb-track);border:1px solid var(--sb-line);border-radius:9px}
+.sortbar .seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);background:var(--sb-thumb);border-radius:6px;transform:translateX(calc(var(--i,0)*100%));transition:transform .3s cubic-bezier(.3,.9,.3,1),opacity .2s}
+.sortbar .seg[data-off]::before{opacity:0}
+.sortbar .seg-dir[data-off]{opacity:.5}
+.sortbar .seg button{position:relative;margin:0;padding:8px 14px;font:600 15px/1.2 "Source Sans 3","Segoe UI",Arial,sans-serif;color:var(--sb-ink);background:none;border:0;border-radius:6px;cursor:pointer;transition:color .2s}
+.sortbar .seg-dir button{min-width:6.2rem}
+.sortbar .seg button:hover{background:none}
+.sortbar .seg button[aria-pressed=true]{color:#fff}
+.sortbar .seg button:disabled{cursor:default}
+.sortbar .sb-reset{display:grid;place-items:center;width:38px;height:38px;margin:0 0 0 auto;padding:0;color:var(--sb-ink);background:var(--sb-track);border:1px solid var(--sb-line);border-radius:9px;cursor:pointer}
+.sortbar .sb-reset:hover:not(:disabled){background:var(--sb-line)}
+.sortbar .sb-reset:disabled{opacity:.4;cursor:default}
+.sb-reset svg{width:18px;height:18px}
+
+/* Print-order strip: chips reorder with the cards; tap one to jump to its card */
+.roster-wrap{max-width:210mm;margin:0 auto 18px}
+.sb-note{margin:0 2px 4px;font-size:14px;color:var(--sb-dim)}
+.roster{display:flex;gap:6px;margin:0;padding:6px 6px 10px;list-style:none;overflow-x:auto;scrollbar-width:thin}
+.roster li{flex:none}
+.roster button{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:0 8px;width:11.5rem;margin:0;padding:7px 10px 11px;overflow:hidden;font:inherit;text-align:left;color:var(--sb-ink);background:var(--field);border:1px solid var(--sb-line);border-radius:8px;cursor:pointer}
+.roster button:hover{background:var(--sb-track)}
+.roster .no{min-width:1.5em;font-size:12px;color:var(--sb-dim)}
+.roster .nm{overflow:hidden;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.roster .av{font-size:13px}
+.roster i{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--v,0)*1%);background:var(--blue);transition:width .3s}
+.table-container.sb-pulse{animation:sbPulse 1.3s ease-out}
+@keyframes sbPulse{from{box-shadow:0 0 0 7px rgba(0,125,187,.6),0 18px 50px rgba(0,25,60,.2)}to{box-shadow:0 0 0 0 rgba(0,125,187,0),0 18px 50px rgba(0,25,60,.2)}}
+@media (prefers-reduced-motion:reduce){.sortbar .seg::before,.sortbar .seg button,.roster i{transition:none}.table-container.sb-pulse{animation:none}}
+@media print{.sortbar,.roster-wrap{display:none!important}.table-container.sb-pulse{animation:none}}
+
+/* ===== Save a card as an image: fading message ===== */
+.table-container{touch-action:manipulation}
+.toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,30rem);padding:11px 18px;font:600 15px/1.3 "Source Sans 3","Segoe UI",Arial,sans-serif;color:#fff;background:var(--navy);border:1px solid var(--blue);border-radius:999px;box-shadow:0 10px 30px rgba(0,25,60,.3);opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .6s ease,transform .6s ease}
+.toast.show{opacity:1;transform:translate(-50%,0);transition:opacity .2s ease,transform .2s ease}
+.toast.err{background:#8a1c1c;border-color:#d9534f}
+.toast .ico{flex:none;width:18px;height:18px}
+.toast .spin{border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:toastSpin .8s linear infinite}
+@keyframes toastSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.toast,.toast.show{transform:translate(-50%,0)}.toast .spin{animation-duration:2.4s}}
+@media print{.toast{display:none!important}}
 </style>
 </head>
 <body>
@@ -135,7 +185,26 @@ html,body{margin:0;padding:0;background:#fff}
   
   
   </div>
-    <div id="container">    
+    <section class="sortbar no-print" id="sortbar" aria-label="Sort report cards" hidden>
+    <div class="sb-group">
+      <span class="sb-label" id="sbKeyLbl">Sort by</span>
+      <div class="seg" id="segKey" role="group" aria-labelledby="sbKeyLbl" data-off>
+        <button type="button" data-key="name" aria-pressed="false">Name</button>
+        <button type="button" data-key="avg" aria-pressed="false">Average</button>
+      </div>
+    </div>
+    <div class="seg seg-dir" id="segDir" role="group" aria-label="Sort direction" data-off>
+      <button type="button" data-dir="asc" aria-pressed="false" disabled>A–Z</button>
+      <button type="button" data-dir="desc" aria-pressed="false" disabled>Z–A</button>
+    </div>
+    <button type="button" class="sb-reset" id="sbReset" title="Reset to class order" aria-label="Reset to class order" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+  </section>
+  <section class="roster-wrap no-print" id="rosterWrap" hidden>
+    <p class="sb-note" id="sbNote" aria-live="polite"></p>
+    <ol class="roster" id="roster" aria-label="Print order"></ol>
+  </section>
+  
+<div id="container">    
   </div>
   
 
@@ -759,6 +828,265 @@ let teachersDoc = await getDoc(doc(db, schoolId, "teachers"));
   document.fonts.addEventListener("loadingdone", fit);
   addEventListener("resize", fit);
   addEventListener("beforeprint", fit);
+})();
+</script>
+<script>
+// Sort bar: reorders the cards in the page itself, so printing follows the same order.
+(() => {
+  const $ = id => document.getElementById(id);
+  const box = $("container"), bar = $("sortbar"), wrap = $("rosterWrap"), roster = $("roster");
+  const keyBox = $("segKey"), dirBox = $("segDir"), reset = $("sbReset"), note = $("sbNote");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // [direction, button label, wording for the sentence under the bar]
+  const DIRS = {
+    name: [["asc", "A–Z", "A to Z"], ["desc", "Z–A", "Z to A"]],
+    avg: [["desc", "Highest first", "highest first"], ["asc", "Lowest first", "lowest first"]]
+  };
+  let items = [], key = null, dir = "asc"; // key null = class order, as the cards were first built
+
+  const nice = s => s.toLowerCase().replace(/(^|[\s.'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, {sensitivity: "base", numeric: true});
+  const cardsNow = () => [...box.children].filter(el => el.classList.contains("table-container"));
+
+  const sorted = () => {
+    const out = items.slice(), s = dir === "asc" ? 1 : -1;
+    if (!key) return out;
+    return out.sort((a, b) => {
+      if (key === "avg") {
+        if (isNaN(a.avg) || isNaN(b.avg)) return (isNaN(a.avg) - isNaN(b.avg)) || a.i - b.i; // no average: always last
+        return (a.avg - b.avg) * s || byName(a, b) || a.i - b.i;
+      }
+      return byName(a, b) * s || (b.avg - a.avg) || a.i - b.i;
+    });
+  };
+
+  // Read name and printed term average straight from each card, then make its chip
+  const build = cards => {
+    items = cards.map((card, i) => {
+      const name = card.querySelector(".info b")?.textContent.trim() || "Student " + (i + 1);
+      const text = card.querySelector(".average-container b")?.textContent.trim() || "";
+      const avg = parseFloat(text), nm = nice(name), li = document.createElement("li");
+      li.innerHTML = '<button type="button"><span class="no"></span><span class="nm"></span><b class="av"></b><i></i></button>';
+      li.querySelector(".nm").textContent = nm;
+      li.querySelector(".av").textContent = isNaN(avg) ? "–" : text;
+      li.querySelector("i").style.setProperty("--v", isNaN(avg) ? 0 : Math.min(100, Math.max(0, avg)));
+      li.firstElementChild.title = nm + (isNaN(avg) ? "" : ", average " + text);
+      return (card._sb = li._sb = {card, li, i, name, avg, no: li.querySelector(".no")});
+    });
+  };
+
+  const render = animate => {
+    const list = sorted(), cur = cardsNow();
+    const from = animate ? items.map(it => it.li.getBoundingClientRect().left) : [];
+    if (list.some((it, n) => cur[n] !== it.card)) {
+      const hrs = [...box.children].filter(el => el.tagName === "HR"), frag = document.createDocumentFragment();
+      list.forEach((it, n) => { if (hrs[n]) frag.append(hrs[n]); frag.append(it.card); });
+      box.append(frag);
+      obs.takeRecords(); // that was us, not new cards
+    }
+    const chips = document.createDocumentFragment();
+    list.forEach((it, n) => { it.no.textContent = n + 1; chips.append(it.li); });
+    roster.append(chips);
+    roster.scrollLeft = 0;
+    if (animate && !calm.matches) items.forEach((it, k) => { // chips glide from their old spot to the new one
+      const dx = from[k] - it.li.getBoundingClientRect().left;
+      if (Math.abs(dx) > 1) it.li.animate([{transform: `translateX(${dx}px)`}, {transform: "none"}], {duration: 450, easing: "cubic-bezier(.2,.8,.2,1)"});
+    });
+  };
+
+  const sync = () => {
+    const opts = DIRS[key || "name"];
+    keyBox.toggleAttribute("data-off", !key);
+    dirBox.toggleAttribute("data-off", !key);
+    keyBox.style.setProperty("--i", key === "avg" ? 1 : 0);
+    dirBox.style.setProperty("--i", Math.max(0, opts.findIndex(o => o[0] === dir)));
+    [...keyBox.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.key === key)));
+    [...dirBox.children].forEach((b, k) => {
+      b.dataset.dir = opts[k][0];
+      b.textContent = opts[k][1];
+      b.disabled = !key;
+      b.setAttribute("aria-pressed", String(!!key && opts[k][0] === dir));
+    });
+    reset.disabled = !key;
+    const how = key ? `sorted by ${key === "avg" ? "average" : "name"}, ${opts.find(o => o[0] === dir)[2]}` : "in class order";
+    note.textContent = `${items.length} report cards ${how}. Printing follows this order. ${matchMedia("(pointer: coarse)").matches ? "Double-tap" : "Double-click"} a card to save it as an image.`;
+  };
+
+  const jump = card => {
+    document.documentElement.style.scrollPaddingTop = bar.offsetHeight + 16 + "px";
+    card.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "start"});
+    card.classList.remove("sb-pulse");
+    void card.offsetWidth;
+    card.classList.add("sb-pulse");
+  };
+
+  const apply = () => {
+    render(true);
+    sync();
+    const first = cardsNow()[0]; // if the reader had scrolled past the top, bring the new first card into view
+    if (first && first.getBoundingClientRect().top < bar.offsetHeight) jump(first);
+  };
+
+  keyBox.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.key === key) dir = dir === "asc" ? "desc" : "asc"; // tapping the active key flips the order
+    else { key = b.dataset.key; dir = key === "avg" ? "desc" : "asc"; }
+    apply();
+  });
+  dirBox.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    dir = b.dataset.dir;
+    apply();
+  });
+  reset.addEventListener("click", () => { key = null; dir = "asc"; apply(); });
+  roster.addEventListener("click", e => {
+    const li = e.target.closest("li");
+    if (li && li._sb) jump(li._sb.card);
+  });
+  box.addEventListener("animationend", e => e.target.classList.remove("sb-pulse"));
+
+  // New class or session loaded: rebuild the strip and keep the chosen sort
+  const obs = new MutationObserver(() => {
+    const cards = [...box.querySelectorAll(":scope > .table-container")];
+    if (cards.length && cards.every(c => c._sb)) return;
+    roster.replaceChildren();
+    items = [];
+    bar.hidden = wrap.hidden = cards.length < 2;
+    if (cards.length < 2) return;
+    build(cards);
+    render(false);
+    sync();
+  });
+  obs.observe(box, {childList: true});
+})();
+</script>
+<div class="toast no-print" id="saveToast" role="status" aria-live="polite"></div>
+<script>
+// Save a report card as a PNG: double-click (or double-tap) a card.
+(() => {
+  const LIB = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+  const box = document.getElementById("container"), toastEl = document.getElementById("saveToast");
+  const SVG = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {busy: '<i class="ico spin"></i>', ok: SVG('<path d="M20 6 9 17l-5-5"/>'), err: SVG('<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>')};
+  const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent);
+  let timer, busy = false, lib, fontCSS;
+
+  // Fading message: "saving" stays until replaced; the result fades out after `ms`
+  const say = (text, kind, ms) => {
+    clearTimeout(timer);
+    toastEl.className = "toast no-print show " + kind;
+    toastEl.innerHTML = ICON[kind] + "<span></span>";
+    toastEl.lastChild.textContent = text;
+    timer = setTimeout(() => {
+      toastEl.classList.remove("show");
+      setTimeout(() => { if (!toastEl.classList.contains("show")) toastEl.textContent = ""; }, 800);
+    }, ms || 30000);
+  };
+
+  const pretty = s => s.toLowerCase().replace(/(^|[\s.'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+
+  const toData = async (url, fresh) => {
+    // photos were first shown without CORS, so ask again for a copy that carries the CORS headers
+    const far = new URL(url, location.href).origin !== location.origin;
+    const res = await fetch(url, {mode: "cors", cache: fresh && far ? "reload" : "default"});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+  };
+
+  const load = () => lib ??= new Promise((ok, no) => {
+    if (window.htmlToImage) return ok(window.htmlToImage);
+    const s = document.createElement("script");
+    s.src = LIB;
+    s.onload = () => ok(window.htmlToImage);
+    s.onerror = () => { lib = null; s.remove(); no(new Error("Could not load " + LIB)); };
+    document.head.append(s);
+  });
+
+  // Google Fonts embedded as data (Latin subsets only, so the first save stays quick). Fetched once.
+  const fonts = () => fontCSS ??= (async () => {
+    const link = document.querySelector('link[href*="fonts.googleapis.com"]');
+    if (!link) return "";
+    const css = await (await fetch(link.href)).text();
+    const faces = css.match(/\/\*\s*latin(?:-ext)?\s*\*\/\s*@font-face\s*\{[^}]*\}/g) || css.match(/@font-face\s*\{[^}]*\}/g) || [];
+    const files = new Map();
+    return (await Promise.all(faces.map(async face => {
+      const m = face.match(/url\((['"]?)([^'")]+)\1\)/);
+      if (!m) return face;
+      if (!files.has(m[2])) files.set(m[2], toData(m[2]));
+      return face.replace(m[0], "url(" + await files.get(m[2]) + ")");
+    }))).join("\n");
+  })().catch(() => { fontCSS = null; return ""; });
+
+  const infoOf = card => {
+    const info = {};
+    card.querySelectorAll(".info > div").forEach(d => {
+      const k = d.querySelector("span")?.textContent.trim(), v = d.querySelector("b")?.textContent.trim();
+      if (k && v) info[k] = v;
+    });
+    return info;
+  };
+  const fileName = i => [pretty(i.Name || "Report card"), i.Class, pretty(i.Term || ""), i.Session]
+    .filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim().slice(0, 120) + ".png";
+
+  const snap = async card => {
+    // Work on an off-screen copy at natural size (no shrink-to-A4 zoom), so the live card is never touched
+    const host = document.createElement("div"), clone = card.cloneNode(true);
+    host.setAttribute("aria-hidden", "true");
+    host.style.cssText = "position:fixed;left:-99999px;top:0;pointer-events:none";
+    clone.classList.remove("sb-pulse");
+    clone.style.setProperty("--fit", "1");
+    clone.style.cssText += ";margin:0;box-shadow:none";
+    host.append(clone);
+    document.body.append(host);
+    try {
+      const [h2i, fontEmbedCSS] = await Promise.all([load(), fonts(), document.fonts.ready]);
+      await Promise.all([...clone.querySelectorAll("img")].map(async img => {
+        img.removeAttribute("onerror");
+        try { img.src = await toData(img.src, true); }
+        catch { img.remove(); } // photo can't be shared across origins: the silhouette shows instead
+      }));
+      const opts = {pixelRatio: Math.min(3, Math.max(2, window.devicePixelRatio || 1)), backgroundColor: "#ffffff", fontEmbedCSS: fontEmbedCSS || undefined};
+      if (WEBKIT) await h2i.toBlob(clone, opts); // Safari draws embedded images late on the first pass
+      const blob = await h2i.toBlob(clone, opts);
+      if (!blob) throw new Error("Empty image");
+      return blob;
+    } finally { host.remove(); }
+  };
+
+  const save = async card => {
+    if (busy) return;
+    busy = true;
+    const info = infoOf(card), who = info.Name ? pretty(info.Name) + "’s report card" : "this report card";
+    card.classList.remove("sb-pulse"); void card.offsetWidth; card.classList.add("sb-pulse");
+    say(`Saving ${who}…`, "busy");
+    try {
+      const url = URL.createObjectURL(await snap(card)), a = document.createElement("a");
+      a.href = url;
+      a.download = fileName(info);
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+      say(`Saved ${who} as an image.`, "ok", 2600);
+    } catch (err) {
+      console.error(err);
+      say("Couldn’t save the image. Check your connection and try again.", "err", 4500);
+    } finally { busy = false; }
+  };
+
+  const cardOf = e => e.target.closest?.(".table-container");
+  box.addEventListener("mousedown", e => { if (e.detail > 1 && cardOf(e)) e.preventDefault(); }); // no word highlighted by a double-click
+  box.addEventListener("dblclick", e => { const c = cardOf(e); if (c) save(c); });
+  let last = 0, lx = 0, ly = 0; // double-tap on touch screens
+  box.addEventListener("pointerup", e => {
+    const c = e.pointerType === "touch" && cardOf(e);
+    if (!c) return;
+    if (Date.now() - last < 350 && Math.hypot(e.clientX - lx, e.clientY - ly) < 30) { last = 0; save(c); }
+    else { last = Date.now(); lx = e.clientX; ly = e.clientY; }
+  });
 })();
 </script>
 </body>
